@@ -6,10 +6,10 @@ Workflow (from the server's own instructions): `list_metrics` (search with `quer
 
 ## Source order
 1. **This repo** — definitions (F1–F5), KPI IDs, and SQL for Device Funnel, Device Movement, LG Daily, Inventory Requests.
-2. **analytics-mcp** — use when:
+2. **analytics-mcp** — use only when:
    - the metric is **not in this repo** (e.g. CT-2 pickup recovery, CSP app usage, installs, recharges, tickets), or
-   - you need a fast governed number for a metric marked **aligned** below (it is cheaper than running the large repo SQL), or
-   - the repo SQL cannot run in this session.
+   - the repo SQL cannot run in this session **and** the KPI catalog names an aligned metric as its fallback. Say in the answer that it is the fallback (a dbt snapshot, so it can differ slightly from a live repo run).
+   Do not use it for a repo KPI just because it is faster: one KPI must always come from the same source, or the same question gets different numbers.
 3. If an analytics-mcp metric's definition **conflicts** with a repo definition, the repo wins. Say which source you used and how they differ.
 
 ## Alignment with this repo (checked 2026-11-30 from metric descriptions)
