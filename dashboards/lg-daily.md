@@ -6,12 +6,14 @@ Grain: one row per IST day × zone (Delhi / Mumbai / Bharat), written to the **L
 Rules: [Pyrops](../definitions/pyrops-rules.md) · [zones](../definitions/zones.md) · glossary codes H01–H22.
 
 ## SQL
+**For answers, run 04a / 04b** (end_date = yesterday IST, KPI window = 1st of that month to end_date). How to run large / slow files: [../CLAUDE.md](../CLAUDE.md) "Running the SQL".
+
 | File | Writes | Use |
 |---|---|---|
-| `sources/slack/2026-11-18/lg_daily_log_all.sql` | Log **A:BV** (74 columns) | Day × zone log. `end_date` hard-coded 2026-11-17 — update it. ~110–160 s runtime; Metabase MCP may time out → fetch with `RESULT_SCAN('<query_id>')` |
-| `sources/slack/2026-11-18/lg_dashboard_v2_block.sql` | Log **BW:DG** (37 cohort columns) | Same params; **run both on every refresh** |
-| `sources/slack/2026-11-19/04a_lg_main_log_kpis.sql` | — | Month-to-date KPIs L1, L3, L6–L18, L26–L28 by zone (end_date = yesterday IST) |
-| `sources/slack/2026-11-19/04b_lg_v2_block_kpis.sql` | — | Month-to-date KPIs L2, L4, L5, L19–L25, L29–L32 |
+| `sources/slack/2026-11-19/04a_lg_main_log_kpis.sql` | — | **Answers:** month-to-date KPIs L1, L3, L6–L18, L26–L28 by zone. 118 KB, 110–160 s |
+| `sources/slack/2026-11-19/04b_lg_v2_block_kpis.sql` | — | **Answers:** month-to-date KPIs L2, L4, L5, L19–L25, L29–L32 by zone. ~20 s |
+| `sources/slack/2026-11-18/lg_daily_log_all.sql` | Log **A:BV** (74 columns) | Reference / sheet refresh only. `end_date` is fixed at 2026-11-17: do not use for current answers; to get the day × zone log, change `end_date` only in the text you send, never in the file |
+| `sources/slack/2026-11-18/lg_dashboard_v2_block.sql` | Log **BW:DG** (37 cohort columns) | Same as above; a sheet refresh runs both with the same params |
 Not from the database: Log DH:DN (Outbound to CSP, from Google Sheet "Forward Inventory : Dispatch & Rejection Tracker_Delhi WH", built by `outbound_3pl_from_tracker.py` — not in these sources) and Targets.
 
 ## Where each KPI is defined

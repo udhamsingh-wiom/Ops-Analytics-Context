@@ -20,7 +20,15 @@ Latest `T_DEVICE_AUDIT` row per device (by `id`) with `MODIFIED_TIME + 5:30 < as
 2. RETURNED, PENDING_CSP_RECEIPT → **wiom**
 3. CUSTODIED, IDLE, RETRIEVAL_PENDING → **partner**
 4. CUSTOMER_RECOVERY_PENDING, DEPLOYED → **customer**
-5. WRITTEN_OFF / LOST → location of the latest earlier row that is not (WRITTEN_OFF / LOST / SALE_TO_PARTNER with SOURCE = 2), using the same rules on that row; if none: user not null → customer, else partner
+5. WRITTEN_OFF / LOST → location of the latest earlier row `pv` that is not (WRITTEN_OFF / LOST / SALE_TO_PARTNER with SOURCE = 2). That row is evaluated with its **raw** (un-normalised) status, in this order:
+   - `pv.LCO_ACCOUNT_ID IS NULL AND <current row>.SOURCE <> 2` → wiom (note: uses the **current** row's SOURCE, not `pv`'s — as written in the SQL)
+   - `pv.STATUS` IN (RETURNED, IN_WAREHOUSE, PENDING_CSP_RECEIPT, IN_TRANSIT) → wiom
+   - `pv.STATUS` IN (CUSTODIED, IDLE, RETRIEVAL_PENDING) → partner
+   - `pv.STATUS` IN (CUSTOMER_RECOVERY_PENDING, TO_BE_PICKED_UP, DEPLOYED, INSTALLED) → customer
+   - `pv.USER_ACCOUNT_ID` not null → customer; `pv.LCO_ACCOUNT_ID` not null → partner
+
+   If there is no such earlier row: current `USER_ACCOUNT_ID` not null → customer, else partner.
+   Source: `tt` CTE in `base_device_snapshot.sql`, `wo_prev` CTE in `movement_base.sql` (`h.source` = current row). Whether `<current row>.SOURCE` was intended is not confirmed — see [../known-issues.md](../known-issues.md) #14.
 6. else `USER_ACCOUNT_ID` not null → **customer**; `LCO_ACCOUNT_ID` not null → **partner**
 
 Finance devices with no audit row → **wiom** (fresh GRN / invoice-only).

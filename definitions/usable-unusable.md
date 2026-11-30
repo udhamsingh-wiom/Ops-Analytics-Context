@@ -21,7 +21,10 @@ Priority (lowest number wins): financial_written_off 1 > traded 2 > e_waste 3 > 
 - Match on `device_id` first, then fall back to MAC (`COALESCE(u, u3)` where `u3` joins on `mac_id`).
 
 ## Step 2 — status override
-If the latest `T_DEVICE_AUDIT` status is `WRITTEN_OFF` (`SALE_TO_PARTNER` is normalised to `WRITTEN_OFF`) and the top bucket is **not** fwo / traded / e_waste, the bucket becomes `ops_written_off_system`. Same for the sub-bucket.
+If the latest `T_DEVICE_AUDIT` status is `WRITTEN_OFF` (`SALE_TO_PARTNER` is normalised to `WRITTEN_OFF`):
+- **Bucket:** if the top bucket is **not** fwo / traded / e_waste, it becomes `ops_written_off_system`.
+- **Sub-bucket:** if the sub-bucket is **not** traded / e_waste, it becomes `ops_written_off_system` — **for any device**, including devices whose top bucket is not fwo (so the "sub-bucket only when fwo" rule in Step 1 no longer holds after the override).
+- **Use the sub-bucket only together with `unusable_bucket = 'financial_written_off'`.** Every sub-bucket KPI in the SQL filters on that; a sub-bucket count without it also picks up usable written-off devices.
 Consequence: an `rma_duplicate` that was later written off becomes `ops_written_off_system`, i.e. **usable**.
 
 ## Step 3 — usable_flag (usable devices)
