@@ -1,0 +1,19 @@
+# Known issues and inconsistencies
+
+Found while organising the sources on 2026-11-30. Each needs an owner decision; the agent should mention the relevant one when it affects an answer.
+
+| # | Issue | Evidence | Impact |
+|---|---|---|---|
+| 1 | Funnel and Movement base SQL do not fully apply F5 | `fd` in `base_device_snapshot.sql` / `01` and `grn_rows` in `movement_base.sql` read only `PUBLIC.PYROPS_INBOUND_DATA__INWARD` with `DESCRIPTION2`/`NO2`, and map only `001-SAKET` → Delhi. F5 and the LG / 02 SQL read both copies and map `WIOM-HQ-GGN` → Delhi | Fresh-GRN devices only in the new copy are missed; Gurgaon fresh stock gets area Bharat. Size not measured. The `#22 fresh_grn` KPI in `01` uses a separate `grn_first` CTE that does read both copies |
+| 2 | Three different zone/area mappings | [definitions/zones.md](definitions/zones.md) | "Delhi" numbers differ across dashboards |
+| 3 | Open dbt decisions 1–4 unanswered | [projects/dbt-inventory-request.md](projects/dbt-inventory-request.md) | dbt / semantic-layer numbers still use old logic |
+| 4 | Finance universe frozen | No invoices after 2026-04-10 | New purchases missing from all funnel / movement totals |
+| 5 | Churn ageing anchor not confirmed | KPI_DICTIONARY caveat 3: reconstructed from `agg_raw`, measured from churn_date | Confirm against the production script |
+| 6 | Possible double count per account with several NASIDs | KPI_DICTIONARY caveat 6 | Active / churn counts slightly inflated (kept to match sheet) |
+| 7 | Two H14 damage definitions | LG main log col (DEVICE_SWAP proxy, 429) vs dashboard v2 (return GRN rejects, 515) | Always use v2 for the dashboard number |
+| 8 | `lg_daily_log_all.sql` / `lg_dashboard_v2_block.sql` have `end_date` hard-coded to 2026-11-17 | 04a / 04b use yesterday IST | Update before running the 18 Nov files |
+| 9 | Customer–Active varies between runs | 88,111 (thread) vs 88,114 (dictionary) vs 88,061 (movement closing, state at 20 Nov start) | Live data / different as-of instants, not logic |
+| 10 | Local skill `wiom-device-analytics` uses the old usable filter and INVENTORY_MODEL active rule | Its SKILL.md rules 2 and 4 | Conflicts with F2 / F3; prefer this repo |
+| 11 | `T_INVENTORY_REQUEST` read from two schemas | `PUBLIC` (02, LG) and `POSTGRES_RDS_INVENTORY_INVENTORY` (LG main query) | Not checked whether they are identical |
+| 12 | LG main query body not reviewed line by line | ~1,400 lines of CTEs in `lg_daily_log_all.sql`; logic documented in LG_DAILY_LOG_COLUMN_LOGIC.md / COLUMN_STATUS.md | Column logic relies on those docs |
+| 13 | `outbound_3pl_from_tracker.py` and `queries/pyrops_warehouse.sql`, `csp_3pl.sql`, `stock_qc_loss.sql`, `h10_custody_alt.sql` are referenced but not in the sources | COLUMN_STATUS.md, LG_DAILY_LOG_COLUMN_LOGIC.md | Log DH:DN cannot be reproduced from this repo |
