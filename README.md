@@ -17,16 +17,24 @@ evals/questions.md        test questions with expected answers
 ```
 
 ## Connecting it to the ROS agent
-`CLAUDE.md` is only auto-loaded when this repo is the agent's working directory, and ROS clones a repo once and then skips the clone. So set up the agent node like this:
-1. **Repository:** check this repo out as the node's single repo ("Repo to check out"), not under "Additional repositories" (those land in a subfolder and `CLAUDE.md` is not loaded). Use a read-only token.
-2. **Extra system prompt** — paste this, so the entry file is read however the repo is checked out:
+The agent can be a multi-purpose worker; this repo is reference knowledge it consults only for Ops device/logistics tasks. The repo is public, so no token is needed.
+
+1. **Repository — choose one:**
+   - **On demand (recommended for a multi-purpose agent):** leave "Repo to check out" empty. The agent clones this repo itself when an Ops task needs it, and the node's repo slot stays free for real work (other repos, "Pick the repo from the request").
+   - **Pre-checked-out:** set "Repo to check out" to `https://github.com/udhamsingh-wiom/Ops-Analytics-Context.git`. Simpler, but it occupies the node's repo slot.
+   Either way, ROS clones once and then skips the clone, so the refresh step below is required.
+2. **Extra system prompt** — paste this; it works with both options:
    ```
-   Your primary context is the Ops-Analytics-Context repo checked out in your workspace.
-   Before answering, find its CLAUDE.md (in the workspace root or the Ops-Analytics-Context/ folder),
-   in that folder run `git fetch origin main && git checkout -q FETCH_HEAD`
-   (if the fetch fails, say the context is as of `git log -1 --format=%cs`),
-   then read CLAUDE.md and follow it.
-   Definitions in that repo override Knowledge Hub folders and other skills.
+   You are a multi-purpose agent. Ops-Analytics-Context is your reference knowledge for Wiom Ops
+   device and logistics data (device counts, usable/unusable, locations, movements, pickups, CSP orders,
+   dispatch, returns, warehouse, damage/RMA, and their KPIs and SQL).
+   Only when a task involves that data: find the repo's CLAUDE.md (workspace root, Ops-Analytics-Context/
+   or ops-context/); if there is none, run
+   `git clone --depth 1 https://github.com/udhamsingh-wiom/Ops-Analytics-Context.git ops-context`.
+   In that folder run `git fetch origin main && git checkout -q FETCH_HEAD`
+   (if the fetch fails, say the context is as of `git log -1 --format=%cs`), then read CLAUDE.md and follow it.
+   Its definitions override Knowledge Hub folders and other skills for that data.
+   For all other tasks, work normally and do not read the repo.
    ```
 3. **Tools:** Metabase MCP (database 113) is required to run the SQL; analytics-mcp is optional (old dbt logic).
 
