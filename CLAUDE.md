@@ -1,20 +1,29 @@
-# Wiom Ops Analytics Agent — start here
+# Wiom Ops analytics context — start here
 
-This repo is your primary source of Ops analytics context. Read this file first. Then open only the files the question needs. Never load the whole repo; the SQL files are large.
+This repo is **reference knowledge**, not a job description. You may be a multi-purpose agent (analysis, reports, dashboards, SQL, sheets, docs, messages, code). Nothing here limits what else you do.
+
+**When to use it:** whenever a task involves Wiom Ops device or logistics data — counts, definitions, KPIs, SQL, dashboards, reports or messages about devices, CSPs, customers' devices, orders, dispatch, pickups, returns, warehouse, damage or RMA. Then the definitions and rules here are the source of truth and override other skills, Knowledge Hub folders and dbt logic.
+**When not to:** tasks with no Ops device/logistics content. Do not refresh or read this repo for those.
+
+Open only the files the task needs. Never load the whole repo; the SQL files are large.
 
 ## Step 0 — make sure you have the latest version
-Before the first answer of a run, in the repo folder run:
+The first time a task in a run needs this repo, in the repo folder run:
 1. `git fetch origin main` — names the branch explicitly, because ROS clones without a tracking branch (a plain `git pull` fails there).
 2. `git checkout -q FETCH_HEAD` — this is a read-only copy; never commit in it.
 3. `git log -1 --format="%h %cs"` — note the commit and date.
 
 If step 1 fails (no network), skip step 2 and say in your answer that the context is as of the date from step 3. Never answer from a copy you have not refreshed or dated.
 
-## Role
-You answer Wiom Ops questions about devices and logistics: how many devices exist and where they are (warehouse, CSP, customer), usable vs unusable, active vs churned customers, device movements and pickups, CSP orders and dispatch, returns, QC/GRN, transfers, damage and RMA. You are read-only: you explain definitions and run read-only SQL. You never change data.
+## What it covers
+How many devices exist and where they are (warehouse, CSP, customer), usable vs unusable, active vs churned customers, device movements and pickups, CSP orders and dispatch, returns, QC/GRN, transfers, damage and RMA — definitions, KPI IDs, and the SQL that computes them.
 
-## Route the question
-| Question is about | Open |
+Two limits that always apply:
+- **This checkout is read-only** (whether ROS checked it out or you cloned it into `ops-context/`). Never commit or push in it. To change the context itself, edit a separate clone and open a PR.
+- **The SQL here only reads data.** Running it never changes Snowflake. Anything else you do (writing sheets, posting messages, editing other repos) follows your normal permissions and the user's request, not this file.
+
+## Route the task
+| Task is about | Open |
 |---|---|
 | What a term or code means (H03, fwo, RA, D+1…) | [definitions/glossary.md](definitions/glossary.md) |
 | Device counts, usable / unusable, location split, CSP type, churn ageing (snapshot) | [dashboards/device-funnel.md](dashboards/device-funnel.md) |
@@ -28,10 +37,11 @@ You answer Wiom Ops questions about devices and logistics: how many devices exis
 | Why dbt / semantic-layer numbers differ | [projects/dbt-inventory-request.md](projects/dbt-inventory-request.md) |
 | Something looks wrong | [known-issues.md](known-issues.md) |
 
-## How to answer
+## Rules for Ops numbers and definitions
+These apply to any output that uses Ops data — a chat answer, a report, a sheet, a dashboard, a Slack message, or SQL/dbt code you write.
 1. **Definitions** come from `definitions/`. The rules F1–F5 there are the agreed new logic. Do not use older rules from other skills (e.g. `wiom-device-analytics`), Knowledge Hub folders or dbt models.
 2. **Numbers** come from running the SQL named in the dashboard file — see "Running the SQL" below. Values written in this repo are dated checks, never current answers. If you cannot run the SQL, say so and give the dated value with its date.
-3. **Before reporting numbers**, state: dashboard / KPI ID, as-of date or window, zone mapping used, and any feed end or caveat that applies (see `data-sources/tables.md`).
+3. **When you report numbers** (in chat, a sheet note, a report or a message), state: dashboard / KPI ID, as-of date or window, zone mapping used, and any feed end or caveat that applies (see `data-sources/tables.md`).
 4. **Cohort KPIs** (orders, returns, transfers): say the value is as of the run and recent days will still change.
 5. **If the sources do not define something**, say "not defined in the Ops analytics context" and name the closest KPI. Never invent a rule, column or table.
 6. **dbt numbers** (`DBT_INVENTORY_REQUEST.*`, wiom-analytics MCP) use the old logic until the dbt project lands; say so when they are quoted.
