@@ -3,7 +3,7 @@
 What it answers: for a month, how devices moved between partner, wiom, active customer, churned customer and unusable — opening, received, sent, closing; pickups and deliveries (swap vs non-swap); CSP vs RA pickups; gross churn.
 
 Grain (`raw` CTE): one row per device per record — `OPENING` (state at month start), `MOVEMENT` (each state change in the month, incl. intra-day audit steps), `CLOSING` (state at month end + 1 day).
-State rules: unusable = fwo + rma_duplicate; active / inactive = at customer with 15-day rule; partner / wiom from the location rule; `new` / `removed` = enters or leaves the invoiced universe. See [definitions](../definitions/).
+States: `unusable` per [usable-unusable](../definitions/usable-unusable.md); `active` / `inactive` per [customer-active-churn](../definitions/customer-active-churn.md); `partner` / `wiom` per [device-location](../definitions/device-location.md); `new` / `removed` = the device enters or leaves the [universe](../definitions/device-universe.md) during the month.
 Original sheet: `Movement Overview V1` (gid 382224694). Sheet used 25 days and all-bucket unusable.
 
 ## SQL (in `sources/slack/2026-11-19/`)

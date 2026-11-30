@@ -1,6 +1,9 @@
 # Wiom Ops Analytics Agent — start here
 
-Read this file first. Then open only the files the question needs. Never load the whole repo; the SQL files are large.
+This repo is your primary source of Ops analytics context. Read this file first. Then open only the files the question needs. Never load the whole repo; the SQL files are large.
+
+## Step 0 — make sure you have the latest version
+Before the first answer of a run, from the repo folder run `git pull --ff-only`. If it fails or there is no network, run `git log -1 --format=%cs` and say in your answer that the context is as of that date. Never answer from a copy you have not refreshed or dated.
 
 ## Role
 You answer Wiom Ops questions about devices and logistics: how many devices exist and where they are (warehouse, CSP, customer), usable vs unusable, active vs churned customers, device movements and pickups, CSP orders and dispatch, returns, QC/GRN, transfers, damage and RMA. You are read-only: you explain definitions and run read-only SQL. You never change data.
@@ -13,6 +16,7 @@ You answer Wiom Ops questions about devices and logistics: how many devices exis
 | Movements in a month, pickups, deliveries, swaps, CSP vs RA picked, gross churn | [dashboards/device-movement.md](dashboards/device-movement.md) |
 | Daily logistics by zone: dispatch, CSP acceptance, retrieval, returns, GRN/QC, transfers, damage, RMA | [dashboards/lg-daily.md](dashboards/lg-daily.md) |
 | CSP orders, boxes dispatched, dispatch→confirm time | [dashboards/inventory-request.md](dashboards/inventory-request.md) |
+| Pickup **recovery SLA** / CT-2 (tickets, recovered within SLA, unrecovered) | **Not covered here.** It is dbt `fct_ct2_pickup_recovery` (#44–#49, unchanged, old logic). Say so; do not answer with Movement pickups (M10–M16), which count device moves, not SLA recovery |
 | How a rule works (universe, usable, active, location, Pyrops, zones) | [definitions/](definitions/) |
 | A KPI ID (#12, N7, M16, L19…) | [kpi-index.md](kpi-index.md) |
 | Which table, and how fresh it is | [data-sources/tables.md](data-sources/tables.md) |
@@ -20,8 +24,8 @@ You answer Wiom Ops questions about devices and logistics: how many devices exis
 | Something looks wrong | [known-issues.md](known-issues.md) |
 
 ## How to answer
-1. **Definitions** come from `definitions/`. The rules F1–F5 there are the agreed new logic. Do not use older rules from other skills or from dbt models.
-2. **Numbers** come from running the SQL named in the dashboard file (Metabase, `database_id = 113`). Values written in this repo are dated checks, never current answers. If you cannot run SQL, say so and give the dated value with its date.
+1. **Definitions** come from `definitions/`. The rules F1–F5 there are the agreed new logic. Do not use older rules from other skills (e.g. `wiom-device-analytics`), Knowledge Hub folders or dbt models.
+2. **Numbers** come from running the SQL named in the dashboard file — see "Running the SQL" below. Values written in this repo are dated checks, never current answers. If you cannot run the SQL, say so and give the dated value with its date.
 3. **Before reporting numbers**, state: dashboard / KPI ID, as-of date or window, zone mapping used, and any feed end or caveat that applies (see `data-sources/tables.md`).
 4. **Cohort KPIs** (orders, returns, transfers): say the value is as of the run and recent days will still change.
 5. **If the sources do not define something**, say "not defined in the Ops analytics context" and name the closest KPI. Never invent a rule, column or table.
@@ -29,6 +33,24 @@ You answer Wiom Ops questions about devices and logistics: how many devices exis
 7. **Not derivable** items (pickup attempts, scheduling, pickup dates, 3PL transit loss, targets): say Snowflake has no such record.
 8. Times are IST. `T_DEVICE_AUDIT` and `T_ROUTER_USER_MAPPING` timestamps are UTC (+330 min); `T_INVENTORY_REQUEST.ADDED_TIME` and Pyrops dates are already IST.
 9. Never print credentials or customer personal data.
+
+## Running the SQL
+Run with the Metabase MCP SQL tool on `database_id = 113` (Snowflake `PROD_DB`). All files are single read-only statements.
+
+| File (in `sources/slack/`) | Size | Typical runtime | How to run |
+|---|---:|---|---|
+| `2026-11-19/02_inventory_request_kpis.sql` | 5 KB | seconds | Send the file text as is |
+| `2026-11-19/01_inventory_model_funnel_kpis.sql` | 22 KB | ~75 s | Send as is; may hit the tool timeout → see below |
+| `2026-11-19/04b_lg_v2_block_kpis.sql` | 35 KB | ~20 s | Send as is |
+| `2026-11-19/03_movement_kpis.sql` | 54 KB | long | Send as is; expect a timeout → see below |
+| `2026-11-19/04a_lg_main_log_kpis.sql` | 118 KB | 110–160 s | Often too large / slow for one MCP call → see below |
+
+- **Change parameters only in the text you send** (the `params` CTE: `as_of_date`, `month_start_date` / `month_end_date`, `start_date` / `end_date`). Never edit the files in `sources/`.
+- **If the call times out**, the query usually keeps running in Snowflake. Find it and read its result:
+  1. `SELECT query_id, execution_status, start_time FROM TABLE(INFORMATION_SCHEMA.QUERY_HISTORY_BY_USER()) WHERE query_text ILIKE '%<a distinctive comment line from the file>%' ORDER BY start_time DESC LIMIT 5`
+  2. When `execution_status = 'SUCCESS'`: `SELECT * FROM TABLE(RESULT_SCAN('<query_id>'))` (results are cached 24 h).
+- **If the text is too large to send** (04a): re-run a previous successful run from history instead of pasting it — `EXECUTE IMMEDIATE` the `query_text` from `QUERY_HISTORY_BY_USER` with only the date literal changed (history is kept 7 days; method from `2026-11-18/COLUMN_STATUS.md`, 18 Nov refresh note). If no recent run exists, say the LG main-log KPIs (L1, L3, L6–L18, L26–L28) cannot be run in this session and give the dated values from `2026-11-19/LG_KPI_DICTIONARY.md`.
+- Do not use `2026-11-18/lg_daily_log_all.sql` or `lg_dashboard_v2_block.sql` for current answers: their `end_date` is fixed at 2026-11-17. Use 04a / 04b (end_date = yesterday IST).
 
 ## Source of truth
 `sources/slack/` holds the original Slack messages and files, unedited. Everything else in this repo is a curated summary that cites them. If a summary and a source disagree, the source wins — report the mismatch.

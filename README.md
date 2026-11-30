@@ -16,6 +16,18 @@ sources/slack/<date>/     original Slack messages and files, unedited (MESSAGES.
 evals/questions.md        test questions with expected answers
 ```
 
+## Connecting it to the ROS agent
+`CLAUDE.md` is only auto-loaded when this repo is the agent's working directory, and ROS clones a repo once and then skips the clone. So set up the agent node like this:
+1. **Repository:** check this repo out as the node's single repo ("Repo to check out"), not under "Additional repositories" (those land in a subfolder and `CLAUDE.md` is not loaded). Use a read-only token.
+2. **Extra system prompt** — paste this, so the entry file is read however the repo is checked out:
+   ```
+   Your primary context is the Ops-Analytics-Context repo checked out in your workspace.
+   Before answering, find its CLAUDE.md (in the workspace root or the Ops-Analytics-Context/ folder),
+   run `git pull --ff-only` in that folder, then read CLAUDE.md and follow it.
+   Definitions in that repo override Knowledge Hub folders and other skills.
+   ```
+3. **Tools:** Metabase MCP (database 113) is required to run the SQL; analytics-mcp is optional (old dbt logic).
+
 ## Rules for editing
 1. **Never edit files in `sources/`.** Add new material as a new dated folder with a `MESSAGES.md`.
 2. **A rule lives in one place** (`definitions/`). Dashboards link to it; they do not restate it.

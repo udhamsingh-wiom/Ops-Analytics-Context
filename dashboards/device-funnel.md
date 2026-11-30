@@ -4,7 +4,7 @@ What it answers: how many devices exist, how many are usable, and where usable d
 
 Grain: one row per finance-invoice device, as of `as_of` (live = now IST; month column = start of next month, exclusive).
 Rules: [universe](../definitions/device-universe.md) · [usable](../definitions/usable-unusable.md) · [active/churn](../definitions/customer-active-churn.md) · [location](../definitions/device-location.md).
-Original sheet: Google Sheet `Summary_v2` (gid 260309108). Sheet used 25-day churn; this SQL uses 15 days.
+Original sheet: Google Sheet `Summary_v2` (gid 260309108). The sheet used older rules (25-day churn); see the definitions for the current ones.
 
 ## SQL (in `sources/slack/2026-11-19/`)
 | File | Use |

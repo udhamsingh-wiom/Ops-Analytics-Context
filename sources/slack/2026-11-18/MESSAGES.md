@@ -19,4 +19,4 @@ Channel: DM `D0ALULRQRAP` · From: Udham Singh · Read: 2026-11-30 (6 messages, 
 | LG_DAILY_LOG_COLUMN_LOGIC.md | F0CJZ3FCAR2 | [LG_DAILY_LOG_COLUMN_LOGIC.md](LG_DAILY_LOG_COLUMN_LOGIC.md) |
 | COLUMN_STATUS.md | F0CJE136T9D | [COLUMN_STATUS.md](COLUMN_STATUS.md) |
 
-Files are byte-for-byte copies of the Slack files (line endings normalised to LF).
+Files have the same content as the Slack files (line endings normalised to LF, trailing blank lines trimmed to one newline).
