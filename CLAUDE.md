@@ -3,7 +3,12 @@
 This repo is your primary source of Ops analytics context. Read this file first. Then open only the files the question needs. Never load the whole repo; the SQL files are large.
 
 ## Step 0 — make sure you have the latest version
-Before the first answer of a run, from the repo folder run `git pull --ff-only`. If it fails or there is no network, run `git log -1 --format=%cs` and say in your answer that the context is as of that date. Never answer from a copy you have not refreshed or dated.
+Before the first answer of a run, in the repo folder run:
+1. `git fetch origin main` — names the branch explicitly, because ROS clones without a tracking branch (a plain `git pull` fails there).
+2. `git checkout -q FETCH_HEAD` — this is a read-only copy; never commit in it.
+3. `git log -1 --format="%h %cs"` — note the commit and date.
+
+If step 1 fails (no network), skip step 2 and say in your answer that the context is as of the date from step 3. Never answer from a copy you have not refreshed or dated.
 
 ## Role
 You answer Wiom Ops questions about devices and logistics: how many devices exist and where they are (warehouse, CSP, customer), usable vs unusable, active vs churned customers, device movements and pickups, CSP orders and dispatch, returns, QC/GRN, transfers, damage and RMA. You are read-only: you explain definitions and run read-only SQL. You never change data.
