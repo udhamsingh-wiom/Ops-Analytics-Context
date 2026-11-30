@@ -5,12 +5,13 @@ The agent reads [CLAUDE.md](CLAUDE.md) first.
 
 ## Layout
 ```
-CLAUDE.md                 agent entry point: role, routing, answer rules
-kpi-index.md              every KPI ID → definition → SQL file
-known-issues.md           inconsistencies and open questions
+CLAUDE.md                 agent entry point: scope, refresh, the fixed 6-step answer procedure, answer template, hard rules
+question-map.md           step 1: user wording → KPI ID, source and default; ambiguous words; not derivable
+kpis/                     step 2: one catalog per dashboard; every KPI ID with its exact SQL output row, caveats, fallback
+sql/runbook.md            steps 3–5: parameter rules and exact lines to change, running large files, sanity checks
 definitions/              business rules, written once (F1–F5, zones, glossary)
-dashboards/               one guide per dashboard: what it answers, which SQL to run, caveats
-data-sources/tables.md    tables used, grain, feed ends
+known-issues.md           inconsistencies and open questions
+data-sources/             tables used, grain, feed ends; analytics-mcp alignment
 projects/                 in-flight work (dbt alignment) and its open decisions
 sources/slack/<date>/     original Slack messages and files, unedited (MESSAGES.md lists them)
 evals/questions.md        test questions with expected answers
@@ -42,9 +43,12 @@ The agent can be a multi-purpose worker; this repo is reference knowledge it con
 
 ## Rules for editing
 1. **Never edit files in `sources/`.** Add new material as a new dated folder with a `MESSAGES.md`.
-2. **A rule lives in one place** (`definitions/`). Dashboards link to it; they do not restate it.
-3. **No live numbers as answers.** Numbers in curated files are dated checks; the agent re-runs SQL.
-4. **Cite the source** (file and section) for every rule you add.
-5. When a decision in `projects/` is made, update the matching definition and mark the decision closed with its date.
-6. Run `evals/questions.md` against the agent after changes.
-7. Never commit credentials or customer personal data.
+2. **A rule lives in one place** (`definitions/`). KPI catalogs link to it; they do not restate it.
+3. **One KPI, one place, one source.** Each KPI ID has exactly one row in `kpis/`, with its exact SQL `kpi_name`, one primary source and at most one fallback. Each user wording maps to one KPI in `question-map.md`.
+4. **Parameter rules live only in `sql/runbook.md`.** Catalogs state the default window, but never their own variant of it.
+5. **No live numbers as answers.** Numbers in curated files are dated checks; the agent re-runs SQL.
+6. **Cite the source** (file and section) for every rule you add.
+7. When a decision in `projects/` is made, update the matching definition and mark the decision closed with its date.
+8. Adding a KPI: catalog row + question-map wording + eval (see [kpis/README.md](kpis/README.md)).
+9. Run `evals/questions.md` against the agent after changes, including the ★ consistency test.
+10. Never commit credentials or customer personal data.
