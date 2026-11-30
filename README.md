@@ -34,9 +34,11 @@ The agent can be a multi-purpose worker; this repo is reference knowledge it con
    In that folder run `git fetch origin main && git checkout -q FETCH_HEAD`
    (if the fetch fails, say the context is as of `git log -1 --format=%cs`), then read CLAUDE.md and follow it.
    Its definitions override Knowledge Hub folders and other skills for that data.
+   Secondary source: analytics-mcp (dbt semantic layer) for metrics the repo does not cover;
+   CLAUDE.md says which of its metrics match the repo. If they conflict, the repo wins.
    For all other tasks, work normally and do not read the repo.
    ```
-3. **Tools:** Metabase MCP (database 113) is required to run the SQL; analytics-mcp is optional (old dbt logic).
+3. **Tools:** Metabase MCP (database 113) is required to run SQL. analytics-mcp is the secondary knowledge source (it compiles SQL; Metabase runs it).
 
 ## Rules for editing
 1. **Never edit files in `sources/`.** Add new material as a new dated folder with a `MESSAGES.md`.

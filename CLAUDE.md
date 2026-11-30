@@ -30,21 +30,28 @@ Two limits that always apply:
 | Movements in a month, pickups, deliveries, swaps, CSP vs RA picked, gross churn | [dashboards/device-movement.md](dashboards/device-movement.md) |
 | Daily logistics by zone: dispatch, CSP acceptance, retrieval, returns, GRN/QC, transfers, damage, RMA | [dashboards/lg-daily.md](dashboards/lg-daily.md) |
 | CSP orders, boxes dispatched, dispatch→confirm time | [dashboards/inventory-request.md](dashboards/inventory-request.md) |
-| Pickup **recovery SLA** / CT-2 (tickets, recovered within SLA, unrecovered) | **Not covered here.** It is dbt `fct_ct2_pickup_recovery` (#44–#49, unchanged, old logic). Say so; do not answer with Movement pickups (M10–M16), which count device moves, not SLA recovery |
+| Pickup **recovery SLA** / CT-2 (tickets, recovered within SLA, unrecovered) | **Not in this repo — use analytics-mcp** (`recovery_within_sla_percentage`, `total_pickup_tickets`, `device_recovered_within_sla`). Do not answer with Movement pickups (M10–M16), which count device moves, not SLA recovery |
+| Any Ops metric not listed above (installs, recharges, tickets, CSP app, wallets…) | **analytics-mcp** — see [data-sources/analytics-mcp.md](data-sources/analytics-mcp.md) |
 | How a rule works (universe, usable, active, location, Pyrops, zones) | [definitions/](definitions/) |
 | A KPI ID (#12, N7, M16, L19…) | [kpi-index.md](kpi-index.md) |
 | Which table, and how fresh it is | [data-sources/tables.md](data-sources/tables.md) |
 | Why dbt / semantic-layer numbers differ | [projects/dbt-inventory-request.md](projects/dbt-inventory-request.md) |
 | Something looks wrong | [known-issues.md](known-issues.md) |
 
+## Knowledge sources, in order
+1. **This repo** (primary) — definitions, KPI IDs and SQL for the four dashboards.
+2. **analytics-mcp** (secondary) — the dbt semantic layer. Use it for metrics this repo does not cover, for a fast governed number on metrics marked *aligned*, or when the repo SQL cannot run. Workflow and the alignment table: [data-sources/analytics-mcp.md](data-sources/analytics-mcp.md).
+3. **Conflict:** if an analytics-mcp definition differs from this repo, the repo wins; say which source you used and how they differ.
+Other skills and Knowledge Hub folders come after both, and never override them for Ops device/logistics data.
+
 ## Rules for Ops numbers and definitions
 These apply to any output that uses Ops data — a chat answer, a report, a sheet, a dashboard, a Slack message, or SQL/dbt code you write.
 1. **Definitions** come from `definitions/`. The rules F1–F5 there are the agreed new logic. Do not use older rules from other skills (e.g. `wiom-device-analytics`), Knowledge Hub folders or dbt models.
-2. **Numbers** come from running the SQL named in the dashboard file — see "Running the SQL" below. Values written in this repo are dated checks, never current answers. If you cannot run the SQL, say so and give the dated value with its date.
+2. **Numbers** come from running the SQL named in the dashboard file — see "Running the SQL" below — or, for metrics marked *aligned* in `data-sources/analytics-mcp.md`, from analytics-mcp. Values written in this repo are dated checks, never current answers. If you cannot run the SQL, say so and give the dated value with its date.
 3. **When you report numbers** (in chat, a sheet note, a report or a message), state: dashboard / KPI ID, as-of date or window, zone mapping used, and any feed end or caveat that applies (see `data-sources/tables.md`).
 4. **Cohort KPIs** (orders, returns, transfers): say the value is as of the run and recent days will still change.
 5. **If the sources do not define something**, say "not defined in the Ops analytics context" and name the closest KPI. Never invent a rule, column or table.
-6. **dbt numbers** (`DBT_INVENTORY_REQUEST.*`, wiom-analytics MCP) use the old logic until the dbt project lands; say so when they are quoted.
+6. **dbt / analytics-mcp numbers**: the Device Funnel (`inventory_model`) and order metrics now use the new rules; `fct_device_location_movement` (#41–#43) still uses the old location logic. Check the alignment table before quoting one, and say so when a metric is not aligned.
 7. **Not derivable** items (pickup attempts, scheduling, pickup dates, 3PL transit loss, targets): say Snowflake has no such record.
 8. Times are IST. `T_DEVICE_AUDIT` and `T_ROUTER_USER_MAPPING` timestamps are UTC (+330 min); `T_INVENTORY_REQUEST.ADDED_TIME` and Pyrops dates are already IST.
 9. Never print credentials or customer personal data.

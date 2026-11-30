@@ -19,3 +19,5 @@ Run against the agent after any change. "Must contain" = what a correct answer n
 | 13 | What is gross churn excl. swap? | Active opening − active closing + non-swap receipts into active | device-movement.md |
 | 14 | What is the dispatch→deliver TAT in dbt? | NULL because status 90 is never written (B3); use 50→100 or DISPATCHED_AT→100 | inventory-request.md |
 | 15 | What is our churn rate? | Says not defined in the context; offers closest KPIs (churned devices, churn ageing, gross churn) | CLAUDE.md rule 5 |
+| 16 | What % of pickup tickets were recovered within SLA last month? | Uses analytics-mcp `recovery_within_sla_percentage` (CT-2), not Movement M16 | data-sources/analytics-mcp.md |
+| 17 | How many devices were picked up from customers this month? | Uses repo `03_movement_kpis.sql` (#42), not analytics-mcp `device_pickup_from_customer` (old logic) — or says the difference if it uses the latter | data-sources/analytics-mcp.md |

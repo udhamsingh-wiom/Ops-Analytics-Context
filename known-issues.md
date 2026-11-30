@@ -6,7 +6,7 @@ Found while organising the sources on 2026-11-30. Each needs an owner decision; 
 |---|---|---|---|
 | 1 | Funnel and Movement base SQL do not fully apply F5 | `fd` in `base_device_snapshot.sql` / `01` and `grn_rows` in `movement_base.sql` read only `PUBLIC.PYROPS_INBOUND_DATA__INWARD` with `DESCRIPTION2`/`NO2`, and map only `001-SAKET` → Delhi. F5 and the LG / 02 SQL read both copies and map `WIOM-HQ-GGN` → Delhi | Fresh-GRN devices only in the new copy are missed; Gurgaon fresh stock gets area Bharat. Size not measured. The `#22 fresh_grn` KPI in `01` uses a separate `grn_first` CTE that does read both copies |
 | 2 | Three different zone/area mappings | [definitions/zones.md](definitions/zones.md) | "Delhi" numbers differ across dashboards |
-| 3 | Open dbt decisions 1–4 unanswered | [projects/dbt-inventory-request.md](projects/dbt-inventory-request.md) | dbt / semantic-layer numbers still use old logic |
+| 3 | Open dbt decisions 1–4 not answered in the sources, though the semantic layer already implements choices for all four (observed 2026-11-30) | [projects/dbt-inventory-request.md](projects/dbt-inventory-request.md) | Funnel/order metrics in analytics-mcp now use the new rules; movement metrics still old. Confirm the decisions with Saumya |
 | 4 | Finance universe frozen | No invoices after 2026-04-10 | New purchases missing from all funnel / movement totals |
 | 5 | Churn ageing anchor not confirmed | KPI_DICTIONARY caveat 3: reconstructed from `agg_raw`, measured from churn_date | Confirm against the production script |
 | 6 | Possible double count per account with several NASIDs | KPI_DICTIONARY caveat 6 | Active / churn counts slightly inflated (kept to match sheet) |
