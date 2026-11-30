@@ -23,7 +23,9 @@ evals/questions.md        test questions with expected answers
    ```
    Your primary context is the Ops-Analytics-Context repo checked out in your workspace.
    Before answering, find its CLAUDE.md (in the workspace root or the Ops-Analytics-Context/ folder),
-   run `git pull --ff-only` in that folder, then read CLAUDE.md and follow it.
+   in that folder run `git fetch origin main && git checkout -q FETCH_HEAD`
+   (if the fetch fails, say the context is as of `git log -1 --format=%cs`),
+   then read CLAUDE.md and follow it.
    Definitions in that repo override Knowledge Hub folders and other skills.
    ```
 3. **Tools:** Metabase MCP (database 113) is required to run the SQL; analytics-mcp is optional (old dbt logic).
