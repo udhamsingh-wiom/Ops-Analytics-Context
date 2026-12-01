@@ -7,7 +7,7 @@ Runnable SQL: `01`, `03` and `04b` are in `sources/slack/2026-11-19/`; `02` and 
 | Code | File | Output columns | Size · runtime |
 |---|---|---|---|
 | 01 | `01_inventory_model_funnel_kpis.sql` | `kpi_id, kpi_name, ont, router, total` | 22 KB · ~75 s (may hit the tool timeout) |
-| 02 | `sql/02_inventory_request_kpis.sql` | `kpi_id, kpi_name, value` | 7 KB · seconds to ~1 min |
+| 02 | `sql/02_inventory_request_kpis.sql` | `kpi_id, kpi_name, value` | 8 KB · ~15–20 s |
 | 03 | `03_movement_kpis.sql` | `kpi_id, kpi_name, total, ont, router` | 54 KB · long; expect a timeout |
 | 04a | `sql/04a_lg_main_log_kpis.sql` | `kpi_id, kpi_name, all_zones, delhi, mumbai, bharat` | 120 KB · 110–160 s; often too large for one call |
 | 04b | `04b_lg_v2_block_kpis.sql` | `kpi_id, kpi_name, all_zones, delhi, mumbai, bharat` | 35 KB · ~20 s |

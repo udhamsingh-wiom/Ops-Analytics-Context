@@ -1,7 +1,7 @@
 # Inventory Request KPIs (CSP device orders)
 
 **Answers:** CSP orders approved for dispatch, boxes actually dispatched, and dispatch → CSP confirmation time.
-**Primary source:** SQL `02` (`sql/02_inventory_request_kpis.sql`, updated 2026-12-01; the 19 Nov original in `sources/slack/` is out of date). Output `kpi_id, kpi_name, value`. Runs in seconds to about a minute.
+**Primary source:** SQL `02` (`sql/02_inventory_request_kpis.sql`, updated 2026-12-01; the 19 Nov original in `sources/slack/` is out of date). Output `kpi_id, kpi_name, value`. Runs in about 15–20 s.
 **Default window:** orders **created** from the 1st of the month → yesterday (IST). Always set both `start_date` and `end_date` ([../sql/runbook.md](../sql/runbook.md)): the file's `start_date` is hard-coded to 2026-11-01.
 With the same window, `#28` = LG `L6` and `#32` = LG `L7` (All zones): same logic, same numbers. For a zone split, use `L6` / `L7` in [lg-daily.md](lg-daily.md).
 **Breakdowns:** none (no zone, no ONT / Router).
@@ -24,7 +24,7 @@ Values = orders created 1–19 Nov 2026. They are for checking magnitude only.
 
 Answer `#28`, `#32` and `#36`; show the `-old` rows only when the user asks how dbt differs.
 **Always say for `#36`:** also give `#37`. They use different dispatch timestamps. The old dbt dispatch → deliver median is always NULL, because status 90 is never written (bug B3).
-`DEVICE_ORDERS` is joined on `ORDER_ID` (`DISPATCH_REF` is NULL since the 2026-11-23 re-sync; [known issue 20](../known-issues.md)). Check, 2026-12-01, orders created 1–19 Nov: `#28` 393 · `#32` 3,815 · `#36` 19 · `#37` 25 (the 19 Nov original gave `#37` = NULL). Orders created 22–30 Nov: due 21 · 22 · 16 · 18 · 17 · 17 · 16 · 21 · 18 per day; the original returned 20 · 15 and then 0.
+`DEVICE_ORDERS` is joined on `ORDER_ID` (`DISPATCH_REF` is NULL since the 2026-11-23 re-sync; [known issue 20](../known-issues.md)). Check, 2026-12-01, orders created 1–19 Nov: `#28` 393 · `#32` 3,815 · `#36` 19 · `#37` 25 (the 19 Nov original gave `#37` = NULL). Orders created 22–30 Nov: due 21 · 22 · 16 · 18 · 17 · 17 · 16 · 21 · 18 per day; the original returned 20 · 15 and then 0. Full file, orders created 1–30 Nov: `#28` 598 (432 IR + 166 DEVICE_ORDERS) · `#32` 5,795 · `#36` 19 · `#37` 23.
 
 ## Status codes (`T_INVENTORY_REQUEST.STATUS`)
 −10 declined · 10 NEW · ≥ 30 approved · 50 DISPATCHED · 90 DELIVERED (never written; bug B3) · 100 confirmed by CSP. `AUDIT` is a JSON array read with `LATERAL FLATTEN`. `ADDED_TIME` is already IST.
