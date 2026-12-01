@@ -4,6 +4,14 @@ Runnable SQL: `01`, `03` and `04b` are in `sources/slack/2026-11-19/`; `02` and 
 **Never edit the files.** Change parameters only in the text you send, and only the lines listed below.
 No checkout? Read each file through the company-context MCP server with `get_file`, using the paths below (e.g. `get_file("sources/slack/2026-11-19/04b_lg_v2_block_kpis.sql")`, `get_file("sql/02_inventory_request_kpis.sql")`); it returns the exact file text.
 
+## Fastest: run only the KPIs you need (`get_kpi_query`)
+Through the company-context MCP server, do not run a whole file for a few KPIs. Call `get_kpi_query(kpi_ids=[...], start_date=..., end_date=..., as_of=...)` and run the `sql` it returns with the Metabase SQL tool. It is the same file with everything those KPIs do not need removed (other KPI rows, unused CTEs, columns and joins), so the values are the same as the full file's. `list_kpis` lists the IDs and the file each comes from.
+- **Dates:** pass literal `YYYY-MM-DD` dates from Step B below instead of editing lines (Step C). The tool sets the same lines: 02 `start_date` / `end_date`; 03 `month_start_date` / `month_end_date`; 04a / 04b `kpi_from` (= `start_date`) / `end_date`, leaving the look-back `params.start_date` alone; 01 `as_of_date` = `as_of` (`'YYYY-MM-DD'::TIMESTAMP_NTZ`, so for "end of D" pass D+1). Always pass `start_date` and `end_date` for 02, 03, 04a and 04b, and `as_of` for 01 unless the as-of is now. The result's `parameters` shows the dates the query uses: quote them in the answer.
+- **One file per call:** IDs from different files need separate calls (the tool says which file each ID is in).
+- **Sanity checks:** include the IDs the check below needs in the same call (e.g. 04b `L19`, `L20`, `L21`, `L23`, `L24`; 01 `#1`, `#2`, `#3`). Rows a requested KPI is computed from (ratio inputs) come back too and are listed in `added_ids`.
+- **Speed (1–30 Nov 2026):** 04a `L6` + `L7` ran in 38 s (8 KB of SQL instead of 120 KB); 02 `#28` + `#32` in 16 s. 03 KPIs share one large base, so a 03 query is about half the file and still slow.
+- Read the output and run the checks exactly as below; the row layout is the file's.
+
 ## Files
 | Code | File | Output columns | Size · runtime |
 |---|---|---|---|
@@ -46,6 +54,7 @@ LG files (04a / 04b) have data from 2026-09-01 only (`params.start_date`, do not
 Run 04a and 04b with the same dates when an answer uses both.
 
 ## Running large files
+- Through the MCP server, use `get_kpi_query` first (above): it avoids most timeouts and the "too large to send" problem.
 - **If a call times out**, the query usually keeps running in Snowflake. Find it and read its result:
   1. `SELECT query_id, execution_status, start_time FROM TABLE(INFORMATION_SCHEMA.QUERY_HISTORY_BY_USER()) WHERE query_text ILIKE '%<a distinctive comment line from the file>%' ORDER BY start_time DESC LIMIT 5`
   2. When `execution_status = 'SUCCESS'`: `SELECT * FROM TABLE(RESULT_SCAN('<query_id>'))` (results are cached 24 h).

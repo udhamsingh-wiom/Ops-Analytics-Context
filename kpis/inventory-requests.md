@@ -3,7 +3,7 @@
 **Answers:** CSP orders approved for dispatch, boxes actually dispatched, and dispatch → CSP confirmation time.
 **Primary source:** SQL `02` (`sql/02_inventory_request_kpis.sql`, updated 2026-12-01; the 19 Nov original in `sources/slack/` is out of date). Output `kpi_id, kpi_name, value`. Runs in about 15–20 s.
 **Default window:** orders **created** from the 1st of the month → yesterday (IST). Always set both `start_date` and `end_date` ([../sql/runbook.md](../sql/runbook.md)): the file's `start_date` is hard-coded to 2026-11-01.
-With the same window, `#28` = LG `L6` and `#32` = LG `L7` (All zones): same logic, same numbers. For a zone split, use `L6` / `L7` in [lg-daily.md](lg-daily.md).
+With the same window, `#28` = LG `L6` (All zones): same logic, same number. `#32` and LG `L7` count the same boxes, but `#32` counts each box once per window while `L7` counts it once per day and zone, so `L7` ≥ `#32` (1–30 Nov 2026: `#32` 5,795, `L7` 5,855, because some boxes were shipped for orders of more than one day). For a zone split, use `L6` / `L7` in [lg-daily.md](lg-daily.md) and say that `L7` counts per day.
 **Breakdowns:** none (no zone, no ONT / Router).
 **Fallback** (only if 02 cannot run): the analytics-mcp metric in the last column.
 

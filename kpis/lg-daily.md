@@ -4,7 +4,7 @@
 **Primary source:** SQL `04a` (`sql/04a_lg_main_log_kpis.sql`, updated 2026-12-01) or `04b` (`sources/slack/2026-11-19/04b_lg_v2_block_kpis.sql`), as named in each table. Output `kpi_id, kpi_name, all_zones, delhi, mumbai, bharat`. Parameters and how to run 04a when it is too large: [../sql/runbook.md](../sql/runbook.md).
 **Default window:** 1st of the month → yesterday (IST, complete days). Data starts 2026-09-01.
 **Breakdowns:** zones Delhi / Mumbai / Bharat, plus All. No ONT / Router split. Give `all_zones` unless the user asks for zones; when you show zones, name the mapping from the section header ([definitions/zones.md](../definitions/zones.md)).
-**Fallback** if 04a cannot run: `L6` → `#28` and `L7` → `#32` from SQL 02 with the same window (All zones only; [inventory-requests.md](inventory-requests.md)). Both use the same order source rule (see the order section below). For other KPIs there is no fallback: say so and give the dated value with its date. LG KPIs are not in analytics-mcp.
+**Fallback** if 04a cannot run: `L6` → `#28` and `L7` → `#32` from SQL 02 with the same window (All zones only; [inventory-requests.md](inventory-requests.md)). Both use the same order source rule (see the order section below). `#28` equals `L6`; `#32` counts each box once per window, so it can be a little below `L7` (1–30 Nov 2026: `#32` 5,795, `L7` 5,855, because some boxes were shipped for orders of more than one day): say so when you use it. For other KPIs there is no fallback: say so and give the dated value with its date. LG KPIs are not in analytics-mcp.
 **Rules:** [Pyrops F5](../definitions/pyrops-rules.md) (both copies, Netbox = Normal BAU ONT/Router only) · [zones](../definitions/zones.md) · codes H01–H22 in the [glossary](../definitions/glossary.md).
 
 **Always say, for every LG number:**
@@ -27,7 +27,7 @@ Values = 1–18 Nov 2026, as All (Delhi / Mumbai / Bharat). They are for checkin
 | ID | File | `kpi_name` (exact) | Meaning | Check |
 |---|---|---|---|---:|
 | `L6` | 04a | `Orders due for dispatch (creation-date cohort)` | = `#28` | 372 (361 / 4 / 7) |
-| `L7` | 04a | `Boxes dispatched (H03)` | = `#32` | 3,640 (3,500 / 45 / 95) |
+| `L7` | 04a | `Boxes dispatched (H03)` | Distinct boxes shipped for the day's orders, per day and zone, summed over the window. Same boxes as `#32`, but a box shipped for orders on two different days (or zones) counts twice, so `L7` ≥ `#32` | 3,640 (3,500 / 45 / 95) |
 | `L8` | 04a | `Dispatched within dispatch TAT (1 d)` · `Dispatched within dispatch TAT % of H03` | Boxes of the day's orders shipped ≤ creation + 1 day; Pyrops-only boxes (no order record) are not counted | 3,460 · 95.1 |
 | `L9` | 04a | `Orders dispatched in full` · `Order fulfilment rate % (in full / due)` | Boxes ≥ approved qty | 372 · 100.0 |
 | `L10` | 04a | `Order-to-dispatch TAT D (orders)` · `… D+1 (orders)` · `… D+2 (orders)` · `… D+3 or later (orders)`; the same four as `… %`; `Dispatched by D+1 %` | Days creation → last box shipped, for in-full orders | 195 · 160 · 16 · 1; by D+1 95.4 |
