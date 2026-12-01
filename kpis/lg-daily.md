@@ -1,10 +1,10 @@
 # LG Daily KPIs (logistics)
 
 **Answers:** logistics flows by zone: supplier receipt and GRN, order → dispatch, CSP acceptance and 3PL delivery, retrieval requests and pickups, returns received → QC / GRN, warehouse transfers, damage and RMA.
-**Primary source:** SQL `04a` (`04a_lg_main_log_kpis.sql`) or `04b` (`04b_lg_v2_block_kpis.sql`) in `sources/slack/2026-11-19/`, as named in each table. Output `kpi_id, kpi_name, all_zones, delhi, mumbai, bharat`. Parameters and how to run 04a when it is too large: [../sql/runbook.md](../sql/runbook.md).
+**Primary source:** SQL `04a` (`sql/04a_lg_main_log_kpis.sql`, updated 2026-12-01) or `04b` (`sources/slack/2026-11-19/04b_lg_v2_block_kpis.sql`), as named in each table. Output `kpi_id, kpi_name, all_zones, delhi, mumbai, bharat`. Parameters and how to run 04a when it is too large: [../sql/runbook.md](../sql/runbook.md).
 **Default window:** 1st of the month → yesterday (IST, complete days). Data starts 2026-09-01.
 **Breakdowns:** zones Delhi / Mumbai / Bharat, plus All. No ONT / Router split. Give `all_zones` unless the user asks for zones; when you show zones, name the mapping from the section header ([definitions/zones.md](../definitions/zones.md)).
-**Fallback** if 04a cannot run: `L6` → `#28` and `L7` → `#32` from SQL 02 with the same window (All zones only; [inventory-requests.md](inventory-requests.md)). Both files have the same order-source gap from 22 Nov 2026 (see the order section below), so the fallback does not fix it. For other KPIs there is no fallback: say so and give the dated value with its date. LG KPIs are not in analytics-mcp.
+**Fallback** if 04a cannot run: `L6` → `#28` and `L7` → `#32` from SQL 02 with the same window (All zones only; [inventory-requests.md](inventory-requests.md)). Both use the same order source rule (see the order section below). For other KPIs there is no fallback: say so and give the dated value with its date. LG KPIs are not in analytics-mcp.
 **Rules:** [Pyrops F5](../definitions/pyrops-rules.md) (both copies, Netbox = Normal BAU ONT/Router only) · [zones](../definitions/zones.md) · codes H01–H22 in the [glossary](../definitions/glossary.md).
 
 **Always say, for every LG number:**
@@ -42,7 +42,8 @@ Values = 1–18 Nov 2026, as All (Delhi / Mumbai / Bharat). They are for checkin
 - Validation (Operating Sheet change log, 2026-12-01): for 15–21 Nov the DEVICE_ORDERS funnel reproduced the IR-based values exactly on all 8 columns; for 22–30 Nov the Log equals a standalone DEVICE_ORDERS query in every cell; nothing before 22 Nov changed. Changed cells (Delhi only): 22 Nov due 19 → 20, H03 195 → 200, in full 19 → 20, D+2 0 → 1; 23 Nov due 14 → 21, H03 115 → 185, within TAT 115 → 185, in full 14 → 21, D+1 0 → 7.
 - Dated check, 24–30 Nov 2026, all zones (one value per day): due 16 · 18 · 17 · 17 · 16 · 21 · 10; H03 165 · 160 · 150 · 150 · 200 · 210 · 95; every order dispatched in full as of the 1 Dec run.
 
-**Always say for L6–L10:** the repo's SQL `04a` (19 Nov) predates this change and still reads only `T_INVENTORY_REQUEST`, so for orders created on or after 22 Nov 2026 it undercounts 22–23 Nov and returns blank (NULL) from 24 Nov, because its feed-end mask uses the stalled IR feed ([known issue 19](../known-issues.md)). Do not report those days from 04a as real values; say they need the updated LG Daily Log logic.
+SQL `04a` in `sql/` applies this rule (Part 1 = the Operating Sheet log of 2026-12-01; KPI layer unchanged). The 19 Nov original in `sources/slack/` does not: it undercounts 22–23 Nov and is blank from 24 Nov ([known issue 19](../known-issues.md)).
+**Always say for L6–L10 when the window includes 22 Nov 2026 or later:** orders from 22 Nov come from CSP OS `DEVICE_ORDERS` (the IR feed stalled on 23 Nov).
 
 ## CSP acceptance and 3PL delivery — CSP-city zone
 | ID | File | `kpi_name` (exact) | Meaning | Check |

@@ -72,3 +72,4 @@ Two limits that always apply:
 - **The SQL here only reads data.** Running it never changes Snowflake. Anything else you do (writing sheets, posting messages, editing other repos) follows your normal permissions and the user's request, not this file.
 
 `sources/slack/` holds the original Slack messages and files, unedited. Everything else is a curated summary that cites them. If a summary and a source disagree, the source wins — report the mismatch.
+Exception: `sql/02_inventory_request_kpis.sql` and `sql/04a_lg_main_log_kpis.sql` are corrected copies of the 19 Nov originals (2026-12-01: order source `DEVICE_ORDERS` from 22 Nov, key `ORDER_ID`). Always run these, never the originals ([known-issues.md](known-issues.md) 19–20).

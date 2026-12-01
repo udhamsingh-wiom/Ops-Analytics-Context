@@ -1,19 +1,19 @@
 # SQL runbook — parameters, running, checks
 
-All runnable SQL is in `sources/slack/2026-11-19/`. Run it with the Metabase MCP SQL tool on `database_id = 113` (Snowflake `PROD_DB`). Every file is one read-only statement.
+Runnable SQL: `01`, `03` and `04b` are in `sources/slack/2026-11-19/`; `02` and `04a` are the corrected copies in this folder (`sql/`, updated 2026-12-01 for the order-source change). Run it with the Metabase MCP SQL tool on `database_id = 113` (Snowflake `PROD_DB`). Every file is one read-only statement.
 **Never edit the files.** Change parameters only in the text you send, and only the lines listed below.
 
 ## Files
 | Code | File | Output columns | Size · runtime |
 |---|---|---|---|
 | 01 | `01_inventory_model_funnel_kpis.sql` | `kpi_id, kpi_name, ont, router, total` | 22 KB · ~75 s (may hit the tool timeout) |
-| 02 | `02_inventory_request_kpis.sql` | `kpi_id, kpi_name, value` | 5 KB · seconds |
+| 02 | `sql/02_inventory_request_kpis.sql` | `kpi_id, kpi_name, value` | 7 KB · seconds to ~1 min |
 | 03 | `03_movement_kpis.sql` | `kpi_id, kpi_name, total, ont, router` | 54 KB · long; expect a timeout |
-| 04a | `04a_lg_main_log_kpis.sql` | `kpi_id, kpi_name, all_zones, delhi, mumbai, bharat` | 118 KB · 110–160 s; often too large for one call |
+| 04a | `sql/04a_lg_main_log_kpis.sql` | `kpi_id, kpi_name, all_zones, delhi, mumbai, bharat` | 120 KB · 110–160 s; often too large for one call |
 | 04b | `04b_lg_v2_block_kpis.sql` | `kpi_id, kpi_name, all_zones, delhi, mumbai, bharat` | 35 KB · ~20 s |
 
 Do not use `2026-11-18/lg_daily_log_all.sql` or `lg_dashboard_v2_block.sql` for answers: their `end_date` is fixed at 2026-11-17. 04a / 04b contain them with a live `end_date`.
-02 and 04a predate the 2026-12-01 order-source change: for orders created on or after 22 Nov 2026 their order KPIs (`#28`, `#32`, L6–L10) undercount or are blank, and 02 `#37` is always NULL. See [../known-issues.md](../known-issues.md) issues 19–20 and say so in the answer.
+Do not use `sources/slack/2026-11-19/02_…` or `04a_…` for answers: they predate the 2026-12-01 order-source change (orders from 22 Nov undercount or are blank; `#37` NULL). Known issues 19–20.
 Breakdowns: 01 and 03 split by device group only (ONT / Router); 04a / 04b split by zone only; 02 has neither. No file splits a KPI any other way — see question-map "Dimensions".
 
 ## Parameters
