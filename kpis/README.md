@@ -14,6 +14,8 @@ IDs come from the gap analysis (`sources/slack/2026-11-19/DBT_INVENTORY_REQUEST_
 | `#44`–`#49` (CT-2 pickup recovery) | not in repo SQL: analytics-mcp | — |
 | `DA-2` (`location_summary_at_day_start`) | not a KPI to answer with: dbt model with bug B2 ([projects/dbt-inventory-request.md](../projects/dbt-inventory-request.md)) | — |
 
+Optimized queries for some KPIs (same values as the SQL file, much faster), with their logic, tables, columns and validation: [specs/](specs/README.md).
+
 There is no `#4` row on its own: SQL 01 outputs it as `#4/N3`.
 dbt status of each existing metric (🔴 change / 🟡 impacted / 🟢 no change): [projects/dbt-inventory-request.md](../projects/dbt-inventory-request.md) and gap analysis §2.
 

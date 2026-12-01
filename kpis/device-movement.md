@@ -2,6 +2,7 @@
 
 **Answers:** over a window, how devices moved between five states (partner, wiom, active customer, churned customer, unusable): opening, received, sent and closing balances, pickups and deliveries (swap vs non-swap), CSP vs RA pickups, and gross churn.
 **Primary source:** SQL `03` (`sources/slack/2026-11-19/03_movement_kpis.sql`). Output `kpi_id, kpi_name, total, ont, router`. Parameters: [../sql/runbook.md](../sql/runbook.md) (always set `month_start_date` / `month_end_date`).
+**Run time:** the whole file takes about 2 minutes for a month, which is over the Metabase tool's 60 s limit. For `#42`, `#42a`, `#42b`, `M10`–`M13`, `M16` ([specs/03-customer-moves.md](specs/03-customer-moves.md)) and `M1`–`M6`, `M18` ([specs/03-balances.md](specs/03-balances.md)), `get_kpi_query` returns an optimized query validated equal to SQL 03: about 20–25 s. Ask for one group per call. The other KPIs here still need the full base: use the runbook's query-history fallback.
 **Default window:** 1st of the month → yesterday (IST). OPENING = state at the start of the first day; CLOSING = state at the start of the day after the last day.
 **Breakdowns:** ONT / Router only. There is no zone or area split in the output.
 **Fallback:** none. analytics-mcp `device_location_movement`, `device_pickup_from_customer` and `device_return_in_warehouse` use the **old** location logic and are not equivalent. If 03 cannot run, say so and give the dated check value with its date.
