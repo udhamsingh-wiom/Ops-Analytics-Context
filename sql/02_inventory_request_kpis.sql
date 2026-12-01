@@ -29,16 +29,21 @@ ir AS (       -- T_INVENTORY_REQUEST orders created in the window and before the
       AND t.added_time::DATE BETWEEN p.start_date AND p.end_date     -- added_time is already IST in this table (ir_ts_to_ist_min = 0)
       AND t.added_time::DATE < p.do_cutover_date
 ),
+ir_pre AS (   -- every approved IR order before the cutover (= the log's ir0 set); DEVICE_ORDERS rows for these are skipped
+    SELECT DISTINCT t.order_id
+    FROM prod_db.public.t_inventory_request t, params p
+    WHERE NOT COALESCE(t._fivetran_deleted, FALSE) AND t.added_time::DATE < p.do_cutover_date
+      AND TRY_TO_NUMBER(t.status) >= 30 AND COALESCE(t.approved_router_quantity, 0) + COALESCE(t.onu_quantity, 0) > 0
+),
 dor AS (      -- DEVICE_ORDERS orders created in the window on/after the cutover that passed the cap check
     SELECT d.order_id
-    FROM prod_db.csp_asset_custody_service_csp_asset_custody_service.device_orders d, params p
+    FROM prod_db.csp_asset_custody_service_csp_asset_custody_service.device_orders d
+    CROSS JOIN params p
+    LEFT JOIN ir_pre r ON r.order_id = d.order_id
     WHERE d._fivetran_active AND d.approved_at IS NOT NULL AND COALESCE(d.quantity_approved, 0) > 0 AND d.order_id IS NOT NULL
       AND CONVERT_TIMEZONE('Asia/Kolkata', d.created_at)::DATE >= p.do_cutover_date
       AND CONVERT_TIMEZONE('Asia/Kolkata', d.created_at)::DATE BETWEEN p.start_date AND p.end_date
-      AND NOT EXISTS (SELECT 1 FROM prod_db.public.t_inventory_request t
-                      WHERE t.order_id = d.order_id AND NOT COALESCE(t._fivetran_deleted, FALSE) AND t.added_time::DATE < p.do_cutover_date
-                        AND TRY_TO_NUMBER(t.status) >= 30
-                        AND COALESCE(t.approved_router_quantity, 0) + COALESCE(t.onu_quantity, 0) > 0)   -- = the log's ir0 set
+      AND r.order_id IS NULL
     QUALIFY ROW_NUMBER() OVER (PARTITION BY d.order_id ORDER BY d.updated_at DESC) = 1
 ),
 do_ord AS (   -- one row per DEVICE_ORDERS order (latest dispatch); key ORDER_ID (DISPATCH_REF is NULL since the 2026-11-23 re-sync)
@@ -63,9 +68,10 @@ boxes AS (    -- H03 boxes of the window's orders
     FROM ir i JOIN do_ord d ON d.order_id = i.order_id, LATERAL FLATTEN(input => d.netbox_ids) f
     WHERE i.status_code >= 30
     UNION
-    SELECT i.order_id, s.sn
+    SELECT i.order_id, s.sn                      -- Pyrops-only boxes: IR orders with no DEVICE_ORDERS dispatch (pre-cutover only)
     FROM ir i JOIN sd_ev s ON s.orderid = i.order_id
-    WHERE i.status_code >= 30 AND NOT EXISTS (SELECT 1 FROM do_ord d WHERE d.order_id = i.order_id)
+    LEFT JOIN do_ord d ON d.order_id = i.order_id
+    WHERE i.status_code >= 30 AND d.order_id IS NULL
     UNION
     SELECT o.order_id, UPPER(TRIM(f.value::STRING))
     FROM dor o JOIN do_ord d ON d.order_id = o.order_id, LATERAL FLATTEN(input => d.netbox_ids) f
@@ -76,14 +82,23 @@ audit_ts AS (
            MIN(IFF(f.value:status::STRING = '100', TRY_TO_TIMESTAMP(f.value:actionTime::STRING), NULL)) AS confirmed_ts
     FROM ir i, LATERAL FLATTEN(input => i.audit) f
     GROUP BY 1, 2
-)
-SELECT '#28' AS kpi_id, 'Orders due for dispatch (STATUS>=30 and router+ONU qty>0)' AS kpi_name,
-       (SELECT COUNT_IF(status_code >= 30 AND approved_router_qty + onu_qty > 0) FROM ir) + (SELECT COUNT(*) FROM dor) AS value
-UNION ALL SELECT '#28-old', 'warehouse_approved_orders (dbt today: STATUS>=30)', COUNT_IF(status_code >= 30) FROM ir
-UNION ALL SELECT '#32', 'Boxes dispatched H03 (distinct boxes shipped)', COUNT(DISTINCT sn) FROM boxes
-UNION ALL SELECT '#32-old', 'device_dispatch_to_partner (dbt today: SUM approved_router_quantity, STATUS>=50)', SUM(IFF(status_code >= 50, approved_router_qty, 0)) FROM ir
-UNION ALL SELECT '#36', 'Dispatch->confirm TAT median hours (AUDIT 50 -> 100)', MEDIAN(DATEDIFF('hour', dispatched_audit_ts, confirmed_ts)) FROM audit_ts
-UNION ALL SELECT '#37', 'Dispatch->confirm TAT median hours (DEVICE_ORDERS.DISPATCHED_AT -> AUDIT 100)',
-          MEDIAN(DATEDIFF('hour', CONVERT_TIMEZONE('Asia/Kolkata', 'UTC', d.dispatched_ts)::TIMESTAMP_NTZ, a.confirmed_ts))
-          FROM audit_ts a JOIN do_ord d ON d.order_id = a.order_id
+),
+ir_agg AS (
+    SELECT COUNT_IF(status_code >= 30 AND approved_router_qty + onu_qty > 0) AS due_ir,
+           COUNT_IF(status_code >= 30) AS due_old,
+           SUM(IFF(status_code >= 50, approved_router_qty, 0)) AS disp_old
+    FROM ir
+),
+dor_agg   AS (SELECT COUNT(*) AS due_do FROM dor),
+box_agg   AS (SELECT COUNT(DISTINCT sn) AS h03 FROM boxes),
+tat_agg   AS (SELECT MEDIAN(DATEDIFF('hour', dispatched_audit_ts, confirmed_ts)) AS t36 FROM audit_ts),
+tat37_agg AS (SELECT MEDIAN(DATEDIFF('hour', CONVERT_TIMEZONE('Asia/Kolkata', 'UTC', d.dispatched_ts)::TIMESTAMP_NTZ, a.confirmed_ts)) AS t37
+              FROM audit_ts a JOIN do_ord d ON d.order_id = a.order_id),
+k AS (SELECT * FROM ir_agg, dor_agg, box_agg, tat_agg, tat37_agg)   -- every aggregate computed once
+SELECT '#28' AS kpi_id, 'Orders due for dispatch (STATUS>=30 and router+ONU qty>0)' AS kpi_name, due_ir + due_do AS value FROM k
+UNION ALL SELECT '#28-old', 'warehouse_approved_orders (dbt today: STATUS>=30)', due_old FROM k
+UNION ALL SELECT '#32', 'Boxes dispatched H03 (distinct boxes shipped)', h03 FROM k
+UNION ALL SELECT '#32-old', 'device_dispatch_to_partner (dbt today: SUM approved_router_quantity, STATUS>=50)', disp_old FROM k
+UNION ALL SELECT '#36', 'Dispatch->confirm TAT median hours (AUDIT 50 -> 100)', t36 FROM k
+UNION ALL SELECT '#37', 'Dispatch->confirm TAT median hours (DEVICE_ORDERS.DISPATCHED_AT -> AUDIT 100)', t37 FROM k
 ORDER BY 1

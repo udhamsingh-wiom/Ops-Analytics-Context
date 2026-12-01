@@ -8,7 +8,9 @@ This repo is **reference knowledge**, not a job description. You may be a multi-
 Open only the files the steps below name. Never load the whole repo; the SQL files are large.
 
 ## Step 0 — use the latest version
-The first time a task in a run needs this repo, in the repo folder run:
+**Reading this through the company-context MCP server?** Skip the git steps below; no checkout is needed. Every file of this repo is stored and searchable there, including all SQL and the raw Slack sources (`search_context` labels those `tier: secondary` and ranks them below the curated docs). Read any whole file with `get_file("<path>")` (e.g. `get_file("sql/04a_lg_main_log_kpis.sql")`). To compute KPIs, call `get_kpi_query` with the KPI IDs and dates and run the query it returns instead of the whole file ([sql/runbook.md](sql/runbook.md) "Fastest"). The context version for your answer is `corpus_refs["ops-analytics"]` from `list_sources` (a commit SHA); cite its first 7 characters in place of the `git log` output.
+
+With a git checkout instead: the first time a task in a run needs this repo, in the repo folder run:
 1. `git fetch origin main` — names the branch explicitly, because ROS clones without a tracking branch (a plain `git pull` fails there).
 2. `git checkout -q FETCH_HEAD` — this is a read-only copy; never commit in it.
 3. `git log -1 --format="%h %cs"` — note the commit and date; it goes in every answer.
@@ -21,7 +23,7 @@ The same question must always get the same KPI, the same parameters, the same so
 1. **Map the question** in [question-map.md](question-map.md). Take the KPI ID(s), the source and the default it gives. If the wording is in its "Ambiguous words" table, use the stated default and add the one-line note it gives; ask the user only where that table says "ask". If the question is not in the map, use the closest KPI in `kpis/` and say which one you chose; if none fits, follow rule 5 below.
 2. **Read the KPI row** in the catalog file named there (`kpis/*.md`): the exact SQL output row, the breakdowns it has, and its "Always say" caveats.
 3. **Set the parameters** from [sql/runbook.md](sql/runbook.md) "Parameters". Use the default window unless the user named a date or period; never pick a different window on your own.
-4. **Run the source** the catalog names: the repo SQL file through Metabase (`database_id = 113`), or analytics-mcp where the catalog says so. Read only the output rows whose `kpi_id` **and** `kpi_name` match the catalog. Never write your own SQL for a KPI that has a repo SQL row, and never recompute a value by hand from other rows.
+4. **Run the source** the catalog names: the repo SQL file through Metabase (`database_id = 113`), or analytics-mcp where the catalog says so. Through the MCP server, run the `get_kpi_query` result for the KPI IDs instead of the whole file (same values, much faster). Read only the output rows whose `kpi_id` **and** `kpi_name` match the catalog. Never write your own SQL for a KPI that has a repo SQL row, and never recompute a value by hand from other rows.
 5. **Check the result** with the runbook's "Sanity checks" for that file. If a check fails, or a value is NULL, say so instead of explaining it away.
 6. **Answer with the template below**, nothing less.
 
