@@ -66,7 +66,7 @@ Use the default and add the note in one line, so the user can ask for the altern
 | "active", "active customers", "active devices" | `#11` (F) | Devices at customers whose account's last recharge expiry + 15 days ≥ as-of. A device count, not a customer count. |
 | "devices in warehouse", "warehouse stock", "inventory" | `N7` Usable at Warehouse (F) | Usable devices at location wiom or blank. Ready / untested stock (S01 / S02) is not in the KPI output. |
 | "dispatched", "devices sent to CSPs" | `#32` boxes dispatched H03 (O) | Boxes actually shipped for orders created in the window. analytics-mcp `device_dispatch_to_partner` is approved quantity, a different metric. |
-| "orders" | `#28` orders due for dispatch (O) | Approved orders with router + ONU qty > 0, by creation date. All orders placed (`partner_orders`) is in analytics-mcp. |
+| "orders" | `#28` orders due for dispatch (O) | Approved orders with router + ONU qty > 0, by creation date (from 22 Nov 2026: `DEVICE_ORDERS` with `approved_at` set and approved qty > 0). All orders placed (`partner_orders`) is in analytics-mcp. |
 | "returns", "returns received" | `L19` (L) | Physical receipts (Pyrops gate + ACS, 7-day dedup), by receipt date. By GRN date: L26. Device state change to Wiom: #43. |
 | "damage", "damaged devices" | `L30` (H14 v2) (L) | Never use the main log's DEVICE_SWAP proxy for damage. |
 | "delivered", "deliveries" | **ask**: devices delivered to customers (`M12`) or boxes delivered to CSPs (`L11` / `L13`)? | — |

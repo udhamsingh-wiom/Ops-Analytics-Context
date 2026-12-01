@@ -1,13 +1,15 @@
 # Inventory Request KPIs (CSP device orders)
 
 **Answers:** CSP orders approved for dispatch, boxes actually dispatched, and dispatch → CSP confirmation time.
-**Primary source:** SQL `02` (`sources/slack/2026-11-19/02_inventory_request_kpis.sql`). Output `kpi_id, kpi_name, value`. Runs in seconds.
+**Primary source:** SQL `02` (`sql/02_inventory_request_kpis.sql`, updated 2026-12-01; the 19 Nov original in `sources/slack/` is out of date). Output `kpi_id, kpi_name, value`. Runs in seconds to about a minute.
 **Default window:** orders **created** from the 1st of the month → yesterday (IST). Always set both `start_date` and `end_date` ([../sql/runbook.md](../sql/runbook.md)): the file's `start_date` is hard-coded to 2026-11-01.
 With the same window, `#28` = LG `L6` and `#32` = LG `L7` (All zones): same logic, same numbers. For a zone split, use `L6` / `L7` in [lg-daily.md](lg-daily.md).
 **Breakdowns:** none (no zone, no ONT / Router).
 **Fallback** (only if 02 cannot run): the analytics-mcp metric in the last column.
 
 **Always say:** the window is a creation-date cohort, and recent days will still change (orders created recently may not have been approved or dispatched yet).
+**Order source (2026-12-01):** `T_INVENTORY_REQUEST` stopped syncing on 2026-11-23 13:37 UTC. Like the LG Daily Log, SQL 02 takes orders created on or after `do_cutover_date` = 22 Nov 2026 from CSP OS `DEVICE_ORDERS` (`approved_at` set, `quantity_approved` > 0): `#28` counts them, `#32` counts their `NETBOX_IDS`; Pyrops-only boxes count only before 22 Nov ([lg-daily.md](lg-daily.md), order source).
+**Always say when the window includes 22 Nov 2026 or later:** orders from 22 Nov come from `DEVICE_ORDERS`; `#28-old`, `#32-old`, `#36` and `#37` need IR status / AUDIT, so they cover only orders created before 22 Nov.
 
 Values = orders created 1–19 Nov 2026. They are for checking magnitude only.
 
@@ -22,9 +24,11 @@ Values = orders created 1–19 Nov 2026. They are for checking magnitude only.
 
 Answer `#28`, `#32` and `#36`; show the `-old` rows only when the user asks how dbt differs.
 **Always say for `#36`:** also give `#37`. They use different dispatch timestamps. The old dbt dispatch → deliver median is always NULL, because status 90 is never written (bug B3).
+`DEVICE_ORDERS` is joined on `ORDER_ID` (`DISPATCH_REF` is NULL since the 2026-11-23 re-sync; [known issue 20](../known-issues.md)). Check, 2026-12-01, orders created 1–19 Nov: `#28` 393 · `#32` 3,815 · `#36` 19 · `#37` 25 (the 19 Nov original gave `#37` = NULL). Orders created 22–30 Nov: due 21 · 22 · 16 · 18 · 17 · 17 · 16 · 21 · 18 per day; the original returned 20 · 15 and then 0.
 
 ## Status codes (`T_INVENTORY_REQUEST.STATUS`)
 −10 declined · 10 NEW · ≥ 30 approved · 50 DISPATCHED · 90 DELIVERED (never written; bug B3) · 100 confirmed by CSP. `AUDIT` is a JSON array read with `LATERAL FLATTEN`. `ADDED_TIME` is already IST.
+For orders from 22 Nov 2026 the LG Daily Log uses `DEVICE_ORDERS.approved_at` instead of these codes: set = passed the cap check (APPROVED / DISPATCHED / FULFILLED, or REJECTED by TIMEOUT after dispatch).
 
 ## Not in the output (use analytics-mcp, unchanged dbt logic)
 `partner_orders`, rejection reasons (status −10), approval / reject %, `dispatched_orders_count`, IR-4 new → dispatch and end-to-end medians (#27, #29–#31, #33–#35, #38–#40).

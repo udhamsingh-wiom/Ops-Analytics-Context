@@ -43,6 +43,17 @@ WRITTEN_OFF (incl. SALE_TO_PARTNER), RETURNED (incl. IN_WAREHOUSE), DEPLOYED (in
 | 100 | Confirmed by CSP |
 [gap analysis §2.2, 02 SQL]
 
+The table stopped syncing on 2026-11-23. From 22 Nov 2026 the LG order funnel reads CSP OS `DEVICE_ORDERS` instead.
+
+## Device order (DEVICE_ORDERS, CSP OS)
+| Term | Meaning |
+|---|---|
+| `ORDER_ID` | Order key since the 2026-11-23 re-sync (= `T_INVENTORY_REQUEST.ORDER_ID`); `DISPATCH_REF` is now NULL |
+| `approved_at` set | Order passed the cap check: status APPROVED / DISPATCHED / FULFILLED, or REJECTED by TIMEOUT after dispatch [asset-custody PRD v1.4, `device_order.status`] |
+| `QUANTITY_APPROVED` | Due quantity; an order counts as due when > 0 |
+| `NETBOX_IDS` / `DISPATCHED_AT` | Boxes of the order / last box dispatched (UTC → IST) |
+| `do_cutover_date` | 2026-11-22. LG Daily Log orders created on or after it come from `DEVICE_ORDERS`, before it from `T_INVENTORY_REQUEST` [Operating Sheet `lg_daily_log_all.sql`, 2026-12-01] |
+
 ## LG dashboard codes
 | Code | Meaning |
 |---|---|

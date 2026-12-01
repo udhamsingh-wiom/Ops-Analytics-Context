@@ -46,7 +46,7 @@ These apply to any output that uses Ops data — a chat answer, a report, a shee
 4. **Cohort KPIs** (orders, returns, transfers, damage): say the value is as of the run and recent days will still change.
 5. **Not defined** → say "not defined in the Ops analytics context" and name the closest KPI(s) from question-map. Never invent a rule, column, table or formula.
 6. **Not derivable** (pickup attempts, scheduling, pickup dates, 3PL transit loss, targets) → say Snowflake has no such record.
-7. Times are IST. `T_DEVICE_AUDIT` and `T_ROUTER_USER_MAPPING` timestamps are UTC (+330 min); `T_INVENTORY_REQUEST.ADDED_TIME` and Pyrops dates are already IST.
+7. Times are IST. `T_DEVICE_AUDIT`, `T_ROUTER_USER_MAPPING` and `DEVICE_ORDERS` timestamps are UTC (+330 min); `T_INVENTORY_REQUEST.ADDED_TIME` and Pyrops dates are already IST.
 8. Never print credentials or customer personal data.
 
 ## Knowledge sources, in order
@@ -72,3 +72,4 @@ Two limits that always apply:
 - **The SQL here only reads data.** Running it never changes Snowflake. Anything else you do (writing sheets, posting messages, editing other repos) follows your normal permissions and the user's request, not this file.
 
 `sources/slack/` holds the original Slack messages and files, unedited. Everything else is a curated summary that cites them. If a summary and a source disagree, the source wins — report the mismatch.
+Exception: `sql/02_inventory_request_kpis.sql` and `sql/04a_lg_main_log_kpis.sql` are corrected copies of the 19 Nov originals (2026-12-01: order source `DEVICE_ORDERS` from 22 Nov, key `ORDER_ID`). Always run these, never the originals ([known-issues.md](known-issues.md) 19–20).
