@@ -1,6 +1,6 @@
 # Known issues and inconsistencies
 
-Found while organising the sources (2026-11-30). Each needs an owner decision. Mention the relevant one when it affects an answer; the KPI catalogs say which ones to always state.
+Found while organising the sources (2026-11-30; issues 19–20 on 2026-12-01). Each needs an owner decision. Mention the relevant one when it affects an answer; the KPI catalogs say which ones to always state.
 
 | # | Issue | Evidence | Impact |
 |---|---|---|---|
@@ -14,7 +14,7 @@ Found while organising the sources (2026-11-30). Each needs an owner decision. M
 | 8 | `lg_daily_log_all.sql` / `lg_dashboard_v2_block.sql` have `end_date` hard-coded to 2026-11-17 | 04a / 04b use yesterday IST | Do not use the 18 Nov files for answers; set `end_date` in the sent text if you need the day × zone log |
 | 9 | Customer–Active varies between runs | 88,111 (thread) vs 88,114 (dictionary) vs 88,061 (movement closing, state at 20 Nov start) | Live data / different as-of instants, not logic |
 | 10 | Local skill `wiom-device-analytics` uses the old usable filter and INVENTORY_MODEL active rule | Its SKILL.md rules 2 and 4 | Conflicts with F2 / F3; prefer this repo |
-| 11 | `T_INVENTORY_REQUEST` read from two schemas | `PUBLIC` (02, LG) and `POSTGRES_RDS_INVENTORY_INVENTORY` (LG main query) | Not checked whether they are identical |
+| 11 | `T_INVENTORY_REQUEST` read from two schemas | `PUBLIC` (02, LG) and `POSTGRES_RDS_INVENTORY_INVENTORY` (LG main query) | Not checked whether they are identical. Both stopped syncing on 2026-11-23 (issue 19) |
 | 12 | LG main query body not reviewed line by line | ~1,400 lines of CTEs in `lg_daily_log_all.sql`; logic documented in LG_DAILY_LOG_COLUMN_LOGIC.md / COLUMN_STATUS.md | Column logic relies on those docs |
 | 13 | `outbound_3pl_from_tracker.py` and `queries/pyrops_warehouse.sql`, `csp_3pl.sql`, `stock_qc_loss.sql`, `h10_custody_alt.sql` are referenced but not in the sources | COLUMN_STATUS.md, LG_DAILY_LOG_COLUMN_LOGIC.md | Log DH:DN cannot be reproduced from this repo |
 | 14 | Location fallback for WRITTEN_OFF / LOST uses the current row's `SOURCE` when evaluating the earlier row | `tt` in `base_device_snapshot.sql` (`t.source`), `wo_prev` in `movement_base.sql` (`h.source`) | Possibly intended to be `pv.source`; confirm before porting to dbt. Docs describe the SQL as written |
@@ -22,3 +22,5 @@ Found while organising the sources (2026-11-30). Each needs an owner decision. M
 | 16 | `02` default window starts on a fixed date | `params.start_date = DATE '2026-11-01'` | Run as-is in a later month, it silently covers several months. The runbook always sets both dates. Found 2026-11-30 |
 | 17 | No zone / area split in funnel, movement or order outputs | KPI layers of `01`, `02`, `03` group by device group only (or nothing); `area` exists inside 01 / 03 but is not output | "Delhi" questions on these KPIs cannot be answered from the repo SQL; only LG KPIs have zones. Found 2026-11-30 |
 | 18 | SQL `03` not validated end to end | MOVEMENT_KPI_DICTIONARY caveat 6: values came from the grouped `raw` output; the KPI SQL was syntax-checked only | Run the runbook sanity checks on every 03 result |
+| 19 | `T_INVENTORY_REQUEST` feed stalled; repo SQL 02 / 04a not yet switched to `DEVICE_ORDERS` | Both IR copies stopped syncing on 2026-11-23 13:37 UTC; newest order 23 Nov 17:20 IST (checked 2026-12-01). On 2026-12-01 the LG Daily Log moved orders created on or after 22 Nov to CSP OS `DEVICE_ORDERS` (`do_cutover_date`; [kpis/lg-daily.md](kpis/lg-daily.md) "Order source"). `sources/slack/2026-11-19/02_inventory_request_kpis.sql` and `04a_lg_main_log_kpis.sql` still read only IR | 02: `#28` / `#32` undercount from 22 Nov and miss every order after 23 Nov. 04a: L6–L10 undercount 22–23 Nov and are blank from 24 Nov (feed-end mask on the IR feed). Owner: update 02 / 04a to the cutover logic. Found 2026-12-01 |
+| 20 | `DEVICE_ORDERS.DISPATCH_REF` is NULL since the 2026-11-23 re-sync | 0 of 1,969 active rows have it, 1,968 have `ORDER_ID` (2026-12-01). 02 and 04a key `do_ord` on `DISPATCH_REF`, so their DEVICE_ORDERS path is empty; the LG Daily Log now keys on `ORDER_ID` | 02 `#37` is NULL in every window (1–19 Nov: NULL as shipped vs 25 h keyed on `ORDER_ID`). For 1–19 Nov `#32` was 3,815 both ways (Pyrops fallback found the same boxes); other 02 / 04a effects not measured. Owner: switch the key to `ORDER_ID`. Found 2026-12-01 |

@@ -8,6 +8,7 @@ With the same window, `#28` = LG `L6` and `#32` = LG `L7` (All zones): same logi
 **Fallback** (only if 02 cannot run): the analytics-mcp metric in the last column.
 
 **Always say:** the window is a creation-date cohort, and recent days will still change (orders created recently may not have been approved or dispatched yet).
+**Always say when the window includes 22 Nov 2026 or later:** SQL 02 reads orders only from `T_INVENTORY_REQUEST`, which stopped syncing on 2026-11-23 13:37 UTC (newest order 23 Nov 17:20 IST). `#28` and `#32` therefore undercount from 22 Nov and miss every order created after 23 Nov. Since 2026-12-01 the LG Daily Log takes orders created on or after 22 Nov from CSP OS `DEVICE_ORDERS` instead ([lg-daily.md](lg-daily.md), order source); 02 has not been changed ([known issue 19](../known-issues.md)).
 
 Values = orders created 1–19 Nov 2026. They are for checking magnitude only.
 
@@ -22,9 +23,11 @@ Values = orders created 1–19 Nov 2026. They are for checking magnitude only.
 
 Answer `#28`, `#32` and `#36`; show the `-old` rows only when the user asks how dbt differs.
 **Always say for `#36`:** also give `#37`. They use different dispatch timestamps. The old dbt dispatch → deliver median is always NULL, because status 90 is never written (bug B3).
+**Always say for `#37`:** it returns NULL in every window since the 2026-11-23 re-sync, because 02 joins `DEVICE_ORDERS` on `DISPATCH_REF`, which is now NULL on every row; the order key is `ORDER_ID` ([known issue 20](../known-issues.md)). Report it as not available, not as 0. Checked 2026-12-01 on orders created 1–19 Nov: as shipped `#37` = NULL; keyed on `ORDER_ID` = 25 h. `#28` (393), `#32` (3,815) and `#36` (19) were the same both ways.
 
 ## Status codes (`T_INVENTORY_REQUEST.STATUS`)
 −10 declined · 10 NEW · ≥ 30 approved · 50 DISPATCHED · 90 DELIVERED (never written; bug B3) · 100 confirmed by CSP. `AUDIT` is a JSON array read with `LATERAL FLATTEN`. `ADDED_TIME` is already IST.
+For orders from 22 Nov 2026 the LG Daily Log uses `DEVICE_ORDERS.approved_at` instead of these codes: set = passed the cap check (APPROVED / DISPATCHED / FULFILLED, or REJECTED by TIMEOUT after dispatch).
 
 ## Not in the output (use analytics-mcp, unchanged dbt logic)
 `partner_orders`, rejection reasons (status −10), approval / reject %, `dispatched_orders_count`, IR-4 new → dispatch and end-to-end medians (#27, #29–#31, #33–#35, #38–#40).

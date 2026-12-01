@@ -46,7 +46,7 @@ These apply to any output that uses Ops data — a chat answer, a report, a shee
 4. **Cohort KPIs** (orders, returns, transfers, damage): say the value is as of the run and recent days will still change.
 5. **Not defined** → say "not defined in the Ops analytics context" and name the closest KPI(s) from question-map. Never invent a rule, column, table or formula.
 6. **Not derivable** (pickup attempts, scheduling, pickup dates, 3PL transit loss, targets) → say Snowflake has no such record.
-7. Times are IST. `T_DEVICE_AUDIT` and `T_ROUTER_USER_MAPPING` timestamps are UTC (+330 min); `T_INVENTORY_REQUEST.ADDED_TIME` and Pyrops dates are already IST.
+7. Times are IST. `T_DEVICE_AUDIT`, `T_ROUTER_USER_MAPPING` and `DEVICE_ORDERS` timestamps are UTC (+330 min); `T_INVENTORY_REQUEST.ADDED_TIME` and Pyrops dates are already IST.
 8. Never print credentials or customer personal data.
 
 ## Knowledge sources, in order

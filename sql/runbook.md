@@ -13,6 +13,7 @@ All runnable SQL is in `sources/slack/2026-11-19/`. Run it with the Metabase MCP
 | 04b | `04b_lg_v2_block_kpis.sql` | `kpi_id, kpi_name, all_zones, delhi, mumbai, bharat` | 35 KB · ~20 s |
 
 Do not use `2026-11-18/lg_daily_log_all.sql` or `lg_dashboard_v2_block.sql` for answers: their `end_date` is fixed at 2026-11-17. 04a / 04b contain them with a live `end_date`.
+02 and 04a predate the 2026-12-01 order-source change: for orders created on or after 22 Nov 2026 their order KPIs (`#28`, `#32`, L6–L10) undercount or are blank, and 02 `#37` is always NULL. See [../known-issues.md](../known-issues.md) issues 19–20 and say so in the answer.
 Breakdowns: 01 and 03 split by device group only (ONT / Router); 04a / 04b split by zone only; 02 has neither. No file splits a KPI any other way — see question-map "Dimensions".
 
 ## Parameters

@@ -31,8 +31,8 @@ Database: Snowflake `PROD_DB`, queried through Metabase **database_id 113**. All
 ## Orders and dispatch
 | Table | Used for | Notes |
 |---|---|---|
-| `PUBLIC.T_INVENTORY_REQUEST` | CSP device orders, status, AUDIT JSON | `ADDED_TIME` already IST (`ir_ts_to_ist_min = 0`); `_fivetran_deleted`. The LG main query also references `POSTGRES_RDS_INVENTORY_INVENTORY.T_INVENTORY_REQUEST` |
-| `CSP_ASSET_CUSTODY_SERVICE_CSP_ASSET_CUSTODY_SERVICE.DEVICE_ORDERS` | Boxes per order (`NETBOX_IDS`), `DISPATCHED_AT` | `dispatch_ref` = order id; `_fivetran_active` |
+| `PUBLIC.T_INVENTORY_REQUEST` | CSP device orders, status, AUDIT JSON. Order funnel source for orders created **before** 22 Nov 2026 | `ADDED_TIME` already IST (`ir_ts_to_ist_min = 0`); `_fivetran_deleted`. The LG main query also references `POSTGRES_RDS_INVENTORY_INVENTORY.T_INVENTORY_REQUEST`. **Feed stalled:** both copies stopped syncing on 2026-11-23 13:37 UTC; newest order 23 Nov 17:20 IST (checked 2026-12-01) |
+| `CSP_ASSET_CUSTODY_SERVICE_CSP_ASSET_CUSTODY_SERVICE.DEVICE_ORDERS` | Boxes per order (`NETBOX_IDS`), `DISPATCHED_AT`. Since 2026-12-01 also the LG order funnel source for orders created **on or after** 22 Nov 2026: `approved_at`, `quantity_approved`, `created_at`, `csp_id` | Order key = **`ORDER_ID`** (matches `T_INVENTORY_REQUEST.ORDER_ID`). `DISPATCH_REF` is NULL on every row since the 2026-11-23 re-sync (0 of 1,969 active rows on 2026-12-01); SQL 02 / 04a still join on it ([known issue 20](../known-issues.md)). `_fivetran_active`. `CREATED_AT` / `DISPATCHED_AT` are UTC: convert to IST |
 | `PYROPS_SALE_DETAIL` (both copies) | Pyrops-only dispatches | `ORDERID`, `SHIP_DATE`, `ORDERCREATIONDATE` |
 
 ## Returns, swaps, pickups
@@ -56,9 +56,10 @@ See [../definitions/pyrops-rules.md](../definitions/pyrops-rules.md) for both co
 | Supplier inward / gate pass (any item) | 2026-11-12 | 19 Nov |
 | Return gate entry | 2026-11-17 | 19 Nov |
 | Return GRN | 2026-11-18 | 19 Nov |
-| Inventory requests | 2026-11-19 | 19 Nov |
+| Inventory requests (`T_INVENTORY_REQUEST`) | 2026-11-23 17:20 IST — **stalled** (last sync 2026-11-23 13:37 UTC) | 1 Dec |
+| CSP OS device orders (`DEVICE_ORDERS`) | current (orders created 2026-12-01) | 1 Dec |
 | STN dispatch | 2026-11-02 | 19 Nov |
 | Netbox transfer receipt | none since 2026-08-03 except GGN backfill | 18 Nov |
 | RTV / RMA | 2026-06-12 | 19 Nov |
 | Return-GRN gap | 2026-10-16 – 2026-11-05 (Mumbai none after 15 Oct, Delhi only 23 Oct) | 18 Nov |
-Sources: `LG_KPI_DICTIONARY.md` caveat 6, `COLUMN_STATUS.md` refresh notes, `LG_Dashboard_DB_KPIs.md` caveats.
+Sources: `LG_KPI_DICTIONARY.md` caveat 6, `COLUMN_STATUS.md` refresh notes, `LG_Dashboard_DB_KPIs.md` caveats; the two order rows were checked in Snowflake on 2026-12-01.
