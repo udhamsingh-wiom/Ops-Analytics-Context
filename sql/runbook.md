@@ -2,6 +2,7 @@
 
 Runnable SQL: `01`, `03` and `04b` are in `sources/slack/2026-11-19/`; `02` and `04a` are the corrected copies in this folder (`sql/`, updated 2026-12-01 for the order-source change). Run it with the Metabase MCP SQL tool on `database_id = 113` (Snowflake `PROD_DB`). Every file is one read-only statement.
 **Never edit the files.** Change parameters only in the text you send, and only the lines listed below.
+No checkout? Read each file through the company-context MCP server with `get_file`, using the paths below (e.g. `get_file("sources/slack/2026-11-19/04b_lg_v2_block_kpis.sql")`, `get_file("sql/02_inventory_request_kpis.sql")`); it returns the exact file text.
 
 ## Files
 | Code | File | Output columns | Size · runtime |
