@@ -8,7 +8,7 @@ This repo is **reference knowledge**, not a job description. You may be a multi-
 Open only the files the steps below name. Never load the whole repo; the SQL files are large.
 
 ## Step 0 — use the latest version
-**Reading this through the company-context MCP server?** Skip the git steps below; no checkout is needed. Every file of this repo is stored there, including all SQL: read any file with `get_file("<path>")` (e.g. `get_file("sql/04a_lg_main_log_kpis.sql")`). The context version for your answer is `corpus_refs["ops-analytics"]` from `list_sources` (a commit SHA); cite its first 7 characters in place of the `git log` output.
+**Reading this through the company-context MCP server?** Skip the git steps below; no checkout is needed. Every file of this repo is stored and searchable there, including all SQL and the raw Slack sources (`search_context` labels those `tier: secondary` and ranks them below the curated docs). Read any whole file with `get_file("<path>")` (e.g. `get_file("sql/04a_lg_main_log_kpis.sql")`). The context version for your answer is `corpus_refs["ops-analytics"]` from `list_sources` (a commit SHA); cite its first 7 characters in place of the `git log` output.
 
 With a git checkout instead: the first time a task in a run needs this repo, in the repo folder run:
 1. `git fetch origin main` — names the branch explicitly, because ROS clones without a tracking branch (a plain `git pull` fails there).
